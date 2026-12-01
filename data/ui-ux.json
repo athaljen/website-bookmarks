@@ -51,14 +51,12 @@
     "title": "Online Video Cutter",
     "link": "https://online-video-cutter.com/"
   },
-  [
-    {
-      "title": "Mermaid JS",
-      "link": "https://mermaid.js.org/"
-    },
-    {
-      "title": "D3 JS",
-      "link": "https://d3js.org/"
-    }
-  ]
+  {
+    "title": "Mermaid JS",
+    "link": "https://mermaid.js.org/"
+  },
+  {
+    "title": "D3 JS",
+    "link": "https://d3js.org/"
+  }
 ]

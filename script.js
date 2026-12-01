@@ -29,6 +29,14 @@ const WORKSPACE_ICONS = {
 let sidebarData = [];
 let activeWorkspace = null;
 
+async function fetchJson(path) {
+  const response = await fetch(path);
+  if (!response.ok) {
+    throw new Error(`Failed to load ${path}: ${response.status}`);
+  }
+  return response.json();
+}
+
 function getFabIcon(url, isStatic) {
   if (isStatic) {
     return `${url}/favicon.ico`;
@@ -49,30 +57,27 @@ async function init() {
       codingRes,
       jobsRes,
       librariesRes,
-      workRes,
       uiuxRes,
       othersRes,
     ] = await Promise.all([
-      fetch("data/sidebar.json"),
-      fetch("data/documentations.json"),
-      fetch("data/coding.json"),
-      fetch("data/job-search.json"),
-      fetch("data/libraries.json"),
-      fetch("data/work.json"),
-      fetch("data/ui-ux.json"),
-      fetch("data/others.json"),
+      fetchJson("data/sidebar.json"),
+      fetchJson("data/documentations.json"),
+      fetchJson("data/coding.json"),
+      fetchJson("data/job-search.json"),
+      fetchJson("data/libraries.json"),
+      fetchJson("data/ui-ux.json"),
+      fetchJson("data/others.json"),
     ]);
-    sidebarData = await sidebarRes.json();
+    sidebarData = sidebarRes;
 
-    bookmarkTabs.documentation.bookmarks = await documentationRes.json();
-    bookmarkTabs.coding.bookmarks = await codingRes.json();
-    bookmarkTabs["jobs-search"].bookmarks = await jobsRes.json();
-    bookmarkTabs.libraries.bookmarks = await librariesRes.json();
-    bookmarkTabs.work.bookmarks = await workRes.json();
-    bookmarkTabs["ui-ux"].bookmarks = await uiuxRes.json();
-    bookmarkTabs.others.bookmarks = await othersRes.json();
+    bookmarkTabs.documentation.bookmarks = documentationRes;
+    bookmarkTabs.coding.bookmarks = codingRes;
+    bookmarkTabs["jobs-search"].bookmarks = jobsRes;
+    bookmarkTabs.libraries.bookmarks = librariesRes;
+    bookmarkTabs["ui-ux"].bookmarks = uiuxRes;
+    bookmarkTabs.others.bookmarks = othersRes;
   } catch (e) {
-    console.error("Failed to load data.json:", e);
+    console.error("Failed to load bookmark data:", e);
   }
 
   activeWorkspace = Object.keys(bookmarkTabs)[0];
