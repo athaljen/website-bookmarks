@@ -13,7 +13,7 @@ A minimal, dark-themed bookmark manager that lives in your browser. Organize you
 - **Sidebar** — Pinned site favicons in a responsive 2-column grid for one-click access
 - **Workspace Tabs** — Glassmorphic pill-style tab bar to switch between workspace categories
 - **Bookmark Grid** — Cards with favicon, truncated title, and smooth hover animations
-- **Data-driven** — Everything is controlled from a single `data.json` file; no rebuild needed
+- **Data-driven** — Bookmarks are loaded from JSON files in `data/`; no rebuild needed
 - **Zero dependencies** — Pure HTML, CSS, and vanilla JS
 
 ---
@@ -32,7 +32,7 @@ root/
 
 ## 🚀 Getting Started
 
-Because the app fetches `data.json` via `fetch()`, you need to serve it from a local server rather than opening the file directly.
+Because the app fetches JSON files from `data/`, serve it from a local server rather than opening the file directly.
 
 **Option 1 — Node.js**
 
@@ -55,7 +55,7 @@ Then open `http://localhost:PORT` in your browser.
 
 ## 🗂 Data Format
 
-All bookmarks live in `data.json`. Each entry follows this shape:
+Bookmarks are grouped into JSON files in `data/` (`coding.json`, `documentations.json`, `job-search.json`, `libraries.json`, `ui-ux.json`, and `others.json`). Each file contains an array of entries with this shape:
 
 ```json
 {
