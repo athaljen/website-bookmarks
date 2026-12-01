@@ -37,20 +37,33 @@ async function fetchJson(path) {
   return response.json();
 }
 
-function getFabIcon(url, isStatic) {
-  if (isStatic) {
-    return `${url}/favicon.ico`;
-  }
+function setFavicon(image, fallback, url) {
   try {
-    const { hostname } = new URL(url);
-    return `https://www.google.com/s2/favicons?sz=64&domain=${hostname}`;
-  } catch (e) {
-    return `${url}/favicon.ico`;
+    const siteUrl = new URL(url);
+    const googleIconUrl = new URL("https://www.google.com/s2/favicons");
+    googleIconUrl.searchParams.set("sz", "64");
+    googleIconUrl.searchParams.set("domain", siteUrl.hostname);
+
+    image.onerror = () => {
+      if (image.dataset.siteFaviconAttempted) {
+        image.style.display = "none";
+        fallback.style.display = "flex";
+        return;
+      }
+
+      image.dataset.siteFaviconAttempted = "true";
+      image.src = new URL("/favicon.ico", siteUrl).href;
+    };
+    image.src = googleIconUrl.href;
+  } catch {
+    image.style.display = "none";
+    fallback.style.display = "flex";
   }
 }
 
 async function init() {
   try {
+    const dataDirectory = new URL("./data/", import.meta.url);
     const [
       sidebarRes,
       documentationRes,
@@ -60,13 +73,13 @@ async function init() {
       uiuxRes,
       othersRes,
     ] = await Promise.all([
-      fetchJson("data/sidebar.json"),
-      fetchJson("data/documentations.json"),
-      fetchJson("data/coding.json"),
-      fetchJson("data/job-search.json"),
-      fetchJson("data/libraries.json"),
-      fetchJson("data/ui-ux.json"),
-      fetchJson("data/others.json"),
+      fetchJson(new URL("sidebar.json", dataDirectory)),
+      fetchJson(new URL("documentations.json", dataDirectory)),
+      fetchJson(new URL("coding.json", dataDirectory)),
+      fetchJson(new URL("job-search.json", dataDirectory)),
+      fetchJson(new URL("libraries.json", dataDirectory)),
+      fetchJson(new URL("ui-ux.json", dataDirectory)),
+      fetchJson(new URL("others.json", dataDirectory)),
     ]);
     sidebarData = sidebarRes;
 
@@ -99,12 +112,15 @@ function renderSidebar() {
 
     item.innerHTML = `
       <img
-        src="${getFabIcon(sidebar.link, false)}"
-        alt="${sidebar.name}"
-        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+        alt="${sidebar.title}"
       />
       <div class="favicon-fallback" style="display:none">${sidebar.title.charAt(0).toUpperCase()}</div>
     `;
+    setFavicon(
+      item.querySelector("img"),
+      item.querySelector(".favicon-fallback"),
+      sidebar.link,
+    );
 
     grid.appendChild(item);
   });
@@ -158,14 +174,17 @@ function renderContent() {
     card.innerHTML = `
       <div class="card-icon">
         <img
-          src="${getFabIcon(bookmark.link, false)}"
           alt="${bookmark.title}"
-          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
         />
         <div class="icon-fallback" style="display:none">${bookmark.title.charAt(0).toUpperCase()}</div>
       </div>
       <p class="card-title">${bookmark.title}</p>
     `;
+    setFavicon(
+      card.querySelector("img"),
+      card.querySelector(".icon-fallback"),
+      bookmark.link,
+    );
     grid.appendChild(card);
   });
 }
